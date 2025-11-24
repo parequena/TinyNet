@@ -1,12 +1,17 @@
 import TinyNet_Client;
 
+#include <cstdlib>  // EXIT_FAILURE, EXIT_SUCCESS
+#include <cstdint>  // std::uint16_t
 #include <iostream> // std::cin
 #include <print>    // std::println
 #include <span>     // std::span
 #include <vector>   // std::vector
 #include <ranges>   // std::ranges::subrange
+#include <string>   // std::stoi, std::string
 
-static int better_main(std::span<std::string> const args)
+namespace
+{
+int better_main(std::span<std::string> const args)
 {
    if (args.size() < 2)
    {
@@ -26,6 +31,10 @@ static int better_main(std::span<std::string> const args)
    TinyNet::Client const client{ args[0], port };
 
    std::string buffer{};
+   if (!client.Connected())
+   {
+      std::println("Client was not connected!");
+   }
    while (client.Connected())
    {
       std::println("Message to server:");
@@ -38,11 +47,14 @@ static int better_main(std::span<std::string> const args)
 
    return EXIT_SUCCESS;
 }
+}
 
 int main(int const argc, char const* const* const argv)
 {
    auto result = std::ranges::subrange(&argv[1], &argv[argc]);
    std::vector<std::string> args{ result.begin(), result.end() };
+   args.emplace_back("127.0.0.0");
+   args.emplace_back("1234");
 
    return better_main(args);
 }

@@ -1,6 +1,8 @@
 add_cpp_module(Client
-   FILES Client.cxx
-   LIBS Socket
+   FILES
+      Client.cxx
+   LIBS
+      Socket
 )
 
 # Testing main

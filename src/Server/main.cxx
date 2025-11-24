@@ -1,12 +1,16 @@
 import TinyNet_Server;
+import TinyNet_Socket;
 
-#include <iostream> // std::cin
-#include <print>    // std::println
-#include <span>     // std::span
-#include <vector>   // std::vector
-#include <ranges>   // std::ranges::subrange
+#include <iostream>     // std::cin
+#include <print>        // std::println
+#include <span>         // std::span
+#include <vector>       // std::vector
+#include <ranges>       // std::ranges::subrange
+#include <netinet/in.h> // sockaddr_in6
 
-static int better_main(std::span<std::string> const args)
+namespace
+{
+int better_main(std::span<std::string> const args)
 {
    if (args.size() < 1)
    {
@@ -26,16 +30,24 @@ static int better_main(std::span<std::string> const args)
    TinyNet::Server<1> server{ port };
    while (true)
    {
-      server.RecieveMessage();
+      sockaddr_in6 clientInfo{};
+      auto const message = server.RecieveMessage(clientInfo);
+      if (message.has_value())
+      {
+         auto const ip = TinyNet::Socket::GetIp(clientInfo).value_or("Unknown");
+         std::println("[ {} ] : {}", ip, *message);
+      }
    }
 
    return EXIT_SUCCESS;
+}
 }
 
 int main(int const argc, char const* const* const argv)
 {
    auto result = std::ranges::subrange(&argv[1], &argv[argc]);
    std::vector<std::string> args{ result.begin(), result.end() };
+   args.emplace_back("1234");
 
    return better_main(args);
 }

@@ -7,16 +7,27 @@
    },
    "include": [
       "cmake/DebugPresets.json",
-      "cmake/ClangPresets.json"
+      "cmake/ClangPresets.json",
+      "cmake/GccPresets.json"
    ],
    "configurePresets": [
       {
          "name": "clang-debug",
          "displayName": "Clang Debug",
-         "description": "",
+         "description": "Clang Debug configuration",
          "inherits": [
             "debug-cfg",
             "clang-cfg"
+         ]
+      },
+      {
+         "name": "gcc-debug",
+         "displayName": "Gcc Debug",
+         "hidden": true,
+         "description": "Hidden because we cannot create Modules yet with CMake and GCC",
+         "inherits": [
+            "debug-cfg",
+            "gcc-cfg"
          ]
       }
    ]

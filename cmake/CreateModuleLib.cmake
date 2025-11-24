@@ -1,4 +1,5 @@
 function(add_cpp_module module_name)
+  message("Creating C++20 module: ${module_name}")
   cmake_parse_arguments(ARG "" "" "FILES;PACKAGES;LIBS" ${ARGN})
 
   if(NOT ARG_FILES)
@@ -22,6 +23,7 @@ function(add_cpp_module module_name)
   target_compile_features(${module_name} PUBLIC cxx_std_26)
 
   if(CXX_WARNING_FLAGS)
+    message("\t\tAdding CXX_WARNING_FLAGS to ${module_name}")
     target_compile_options(${module_name} PRIVATE ${CXX_WARNING_FLAGS})
   endif()
 

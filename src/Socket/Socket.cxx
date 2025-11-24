@@ -11,12 +11,16 @@ module;
 
 export module TinyNet_Socket;
 
+import TinyNet_Message;
+
 export namespace TinyNet
 {
+using Message256 = Message<256>;
+
 struct Socket
 {
    // Handles a IPv6 UDP Socket
-   [[nodiscard]] explicit Socket()
+   [[nodiscard]] explicit Socket(std::size_t const timeOutMilli)
        : fd_{ socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP) }
    {
       // Enabling IPv4
@@ -27,6 +31,10 @@ struct Socket
            "[ ERROR ] : IPv4 could not be enabled on socket -> {}", strerror(errno)) };
          throw std::invalid_argument(error);
       }
+
+      timeval timeout{};
+      timeout.tv_usec = long(timeOutMilli) * 1000;
+      setsockopt(fd_, SOL_SOCKET, SO_RCVTIMEO_NEW, &timeout, sizeof(timeout));
    }
 
    ~Socket() { close(fd_); }
@@ -36,29 +44,29 @@ struct Socket
       return 0 == bind(fd_, reinterpret_cast<sockaddr const*>(&toBind), sizeof(toBind));
    }
 
-   [[nodiscard]] bool SendMessage(sockaddr_in6 const& destination, std::string_view const message) const noexcept
+   [[nodiscard]] bool SendMessage(sockaddr_in6 const& destination, Message256 const& message) const noexcept
    {
       // Clamp message length to buffer size
-      auto const len = std::min(message.size(), BufferSize);
+      auto const len = message.Capacity(); // std::min(message.size(), BufferSize);
 
       // Send only the actual message bytes
-      auto const sent
-        = sendto(fd_, message.data(), len, 0, reinterpret_cast<sockaddr const*>(&destination), sizeof(destination));
+      auto const sent = sendto(
+        fd_, message.GetBuffer().data(), len, 0, reinterpret_cast<sockaddr const*>(&destination), sizeof(destination));
 
       return sent == static_cast<ssize_t>(len);
    }
 
-   [[nodiscard]] std::optional<std::string> RecieveMessage(sockaddr_in6& from) const noexcept
+   [[nodiscard]] Message256 RecieveMessage(sockaddr_in6& from) const noexcept
    {
-      std::array<std::byte, BufferSize> data{};
+      Message256::Buffer_t data{};
       socklen_t size{ sizeof(from) };
 
-      auto const rev = recvfrom(fd_, data.data(), BufferSize, 0, reinterpret_cast<sockaddr*>(&from), &size);
+      auto const rev = recvfrom(fd_, data.data(), Message256::Capacity(), 0, reinterpret_cast<sockaddr*>(&from), &size);
       if (rev == -1)
-         return {};
+         return Message256{ Message256::Type_t::MESSAGE_ERROR };
 
       // Construct string directly from received bytes
-      return std::string(reinterpret_cast<const char*>(data.data()), static_cast<std::size_t>(rev));
+      return Message256{ data };
    }
 
    [[nodiscard]] static std::optional<std::string> GetIp(sockaddr_in6 const& info) noexcept
@@ -76,6 +84,5 @@ struct Socket
 
 private:
    int fd_{};
-   static constexpr std::size_t BufferSize{ 1024UL };
 };
 } // export namespace TinyNet
