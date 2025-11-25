@@ -1,0 +1,23 @@
+{
+   "version": 5,
+   "configurePresets": [
+      {
+         "name": "common-cfg",
+         "description": "Commong cfg for all presets",
+         "hidden": true,
+         "generator": "Ninja",
+         "binaryDir": "${sourceDir}/build/${presetName}",
+         "installDir": "${sourceDir}/build/install/${presetName}"
+      },
+      {
+         "name": "common-unix-cfg",
+         "inherits": "common-cfg",
+         "description": "Unix common cfg for all presets",
+         "hidden": true,
+         "cacheVariables": {
+            "COMMOM_WARNING_FLAGS": "-pedantic;-Wall;-Wextra;-Wextra-semi;-Wshadow;-Wnon-virtual-dtor;-Wold-style-cast;-Wcast-align;-Wunused;-Woverloaded-virtual;-Wpedantic;-Wconversion;-Wsign-conversion;-Wnull-dereference;-Wdouble-promotion;-Wformat=2;-Wimplicit-fallthrough;-Weffc++",
+            "CXX_SANITIZERS_FLAGS": "-fsanitize=address,undefined"
+         }
+      }
+   ]
+}

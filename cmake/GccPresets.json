@@ -1,0 +1,19 @@
+{
+   "version": 5,
+   "include": [
+      "CommonPresets.json"
+   ],
+   "configurePresets": [
+      {
+         "name": "gcc-cfg",
+         "displayName": "Gcc",
+         "description": "",
+         "hidden": true,
+         "inherits": "common-unix-cfg",
+         "cacheVariables": {
+            "CMAKE_CXX_COMPILER": "g++",
+            "SPECIFIC_WARNING_FLAGS": "-Wmisleading-indentation;-Wduplicated-cond;-Wduplicated-branches;-Wlogical-op;-Wuseless-cast"
+         }
+      }
+   ]
+}
